@@ -1,0 +1,1 @@
+Qui finiscono le foto delle paia. Le aggiunge il pannello gestione.html, non serve caricarle a mano.

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>ACKICKS, sneakers nuove e limitate</title>
+<meta name="claude:search" content="Sito vetrina in italiano di ACKICKS, reseller di sneakers. Catalogo Jordan, Nike, Adidas, New Balance e ASICS con filtri per categoria, taglia e consegna Express, sezione di paia usate, acquisto in DM su Instagram. Blu, azzurro e bianco.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sneakers nuove su ordinazione e in pronta consegna Express 24-48h: Jordan, Nike, Adidas, New Balance, ASICS. Si acquista in DM su Instagram.">
+<meta name="theme-color" content="#0e1b4d">
+<meta property="og:title" content="ACKICKS, sneakers nuove e limitate">
+<meta property="og:description" content="Su ordinazione o Express in 24-48h. Scegli il paio e scrivimi su Instagram.">
+<link rel="icon" href="loghi/icona.png">
+<link rel="apple-touch-icon" href="loghi/icona.png">
+<link rel="preload" href="font/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<a class="salta" href="#contenuto" data-salta>Vai al contenuto</a>
+<p class="avviso" id="avviso" hidden></p>
+<header class="testata" id="testata">
+  <button class="ico menu-apri" id="menuApri" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <a class="marchio" href="#home" aria-label="ACKICKS, torna alla home"><img src="loghi/ackicks-blu.png" width="900" height="209" alt="ACKICKS"></a>
+  <nav class="menu" id="menu" aria-label="Categorie"></nav>
+  <div class="azioni">
+    <button class="ico" id="cercaApri" aria-label="Cerca"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5.5 5.5"/></svg></button>
+    <a class="ig" data-ig href="#home" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</header>
+<main id="contenuto" tabindex="-1"></main>
+<footer class="fondo">
+  <img src="loghi/ackicks-tondo.png" width="800" height="800" alt="" loading="lazy">
+  <div>
+    <img class="fondo-marchio" src="loghi/ackicks-bianco.png" width="900" height="209" alt="ACKICKS">
+    <p>Questo sito è solo una vetrina: qui non si paga e non si ordina. Disponibilità, foto, prezzo e pagamento si concordano in DM su Instagram.</p>
+    <p><a data-ig-profilo href="#home" target="_blank" rel="noopener"></a></p>
+  </div>
+  <div class="fondo-note">
+    <p>ACKICKS è un rivenditore indipendente, non affiliato ai marchi citati. Nomi e marchi appartengono ai rispettivi proprietari.</p>
+    <p>Il sito non usa cookie e non raccoglie dati personali.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Per vedere il catalogo attiva JavaScript, oppure scrivimi su Instagram: @ac._kicks_</p></noscript>
+<script src="dati/catalogo.js"></script>
+<script src="js/foto-bozza.js"></script>
+<script src="js/sagoma.js"></script>
+<script src="js/sito.js"></script>
+</body>
+</html>
