@@ -66,6 +66,14 @@ const listaCat = () => {
   corpo.innerHTML = `<div class="g-capo"><h1>Categorie</h1><button class="bott" data-cz="nuovacat">Aggiungi una categoria</button></div><p>Per rinominare, scrivi nel campo. Se elimini una sottocategoria, le paia restano nel catalogo e perdono solo quell’etichetta.</p>
 ${C.categorie.map((c, i) => `<section class="catbox" data-c="${i}"><div class="riga testa"><input type="text" data-nome aria-label="Nome categoria" value="${esc(c.nome)}"><div class="atti">${frecce(i, C.categorie.length)}<button data-cz="elimina" class="pericolo">Elimina</button></div></div>${c.sotto.map((s, k) => `<div class="riga" data-s="${k}"><input type="text" data-nome aria-label="Nome sottocategoria" value="${esc(s.nome)}"><div class="atti"><span class="quante">${C.nuovo.filter(p => p.tag.includes(s.id)).length} paia</span>${frecce(k, c.sotto.length)}<button data-cz="elimina" class="pericolo">Elimina</button></div></div>`).join('')}<button class="picc" data-cz="nuovasotto" style="margin-top:12px">Aggiungi sottocategoria a ${esc(c.nome)}</button></section>`).join('')}`;
 };
+// elenchi modificabili di Impostazioni: banner, domande, recensioni
+const locale = d => { const x = new Date(d); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+const mete = () => { const s = C.impostazioni; return [['nuovo', 'Tutto il nuovo'], ['express', 'Express'], ['best', 'Best seller'], ['release', 'Nuove release'], ...(s.gruppi || []).map(g => ['g-' + g.id, g.nome + ', tutte']), ...C.categorie.flatMap(c => [['c-' + c.id, c.nome + ', tutte'], ...c.sotto.map(x => ['s-' + x.id, x.nome])])]; };
+const listaDi = k => { const s = C.impostazioni; return k === 'recensioni' ? (s.recensioni ??= { lista: [] }).lista : s[k] ??= []; };
+const elenco = (k, titolo, nota, l = [], piu) => {
+  const riga = (c, e, v, area) => area ? `<textarea rows="3" data-ek="${c}" aria-label="${e}" placeholder="${e}">${esc(v)}</textarea>` : `<input type="text" data-ek="${c}" aria-label="${e}" placeholder="${e}" value="${esc(v)}">`;
+  return `<div class="campo" data-el="${k}"><b>${titolo}</b><small>${nota}</small>${l.map((x, i) => `<details data-i="${i}" style="border-top:1px solid var(--riga);padding:10px 0"><summary style="cursor:pointer;padding:6px 0">${esc(k === 'domande' ? x.d : k === 'banner' ? x.titolo : (x.nome || 'Cliente') + ': ' + x.testo.slice(0, 60))}</summary><div style="display:grid;gap:8px;padding:8px 0">${k === 'domande' ? riga('d', 'Domanda', x.d) + riga('r', 'Risposta', x.r, 1) : k === 'banner' ? `<img src="${esc(src(x.foto))}" alt="" style="width:120px">` + riga('titolo', 'Titolo', x.titolo) + riga('testo', 'Testo', x.testo) + riga('bottone', 'Scritta del pulsante', x.bottone) + `<select data-ek="va" aria-label="Dove porta">${mete().map(([v, n]) => `<option value="${esc(v)}"${v === x.va ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : riga('nome', 'Nome, senza cognome', x.nome) + riga('testo', 'Testo', x.testo, 1)}<div class="atti"><button class="freccia" data-ez="-1" aria-label="Sposta su"${i ? '' : ' disabled'}>↑</button><button class="freccia" data-ez="1" aria-label="Sposta giù"${i < l.length - 1 ? '' : ' disabled'}>↓</button>${k === 'banner' ? '<label class="picc" style="cursor:pointer;display:inline-flex;align-items:center">Cambia foto<input type="file" accept="image/*" data-ef hidden></label>' : ''}<button data-ez="via" class="pericolo">Elimina</button></div></div></details>`).join('')}<button class="picc" data-ez="piu" style="justify-self:start">${piu}</button></div>`;
+};
 const impost = () => {
   const s = C.impostazioni, t = (k, e, a = '') => `<label class="campo"><span>${e}</span><input type="text" data-im="${k}" value="${esc(s[k])}">${a ? `<small>${a}</small>` : ''}</label>`;
   corpo.innerHTML = `<div class="g-capo"><h1>Impostazioni</h1></div><div style="display:grid;gap:22px;max-width:720px">
@@ -73,6 +81,10 @@ const impost = () => {
 ${t('avviso', 'Barra in alto', 'Lascia vuoto per toglierla.')}${t('titolo', 'Titolo in home')}${t('sottotitolo', 'Testo sotto il titolo')}${t('consegna', 'Consegna su ordinazione', 'Vale per tutte le paia che non hanno un tempo loro.')}${t('usedTesto', 'Testo della sezione Used')}${t('usedArrivo', 'Testo “in arrivo” della sezione Used')}${t('instagram', 'Nome utente Instagram', 'Senza la chiocciola.')}
 <div class="campo"><b>Garanzie</b><small>Compaiono in home e nella scheda di ogni paio. Senza titolo, la garanzia sparisce.</small>${[0, 1, 2].map(i => `<div class="due"><input type="text" data-gar="${i}" data-k="titolo" aria-label="Titolo garanzia ${i + 1}" value="${esc(s.garanzie?.[i]?.titolo)}"><input type="text" data-gar="${i}" data-k="testo" aria-label="Testo garanzia ${i + 1}" value="${esc(s.garanzie?.[i]?.testo)}"></div>`).join('')}</div>
 <div class="campo"><b>Riquadri “Scegli la categoria”</b><small>Quelli con la foto, a scorrimento in home. Rendono meglio foto verticali.</small>${(s.vetrina || []).map((v, i, l) => `<div class="riga" data-v="${i}" style="grid-template-columns:auto 1fr"><div class="min"><img src="${esc(src(v.foto))}" alt=""></div><div style="display:grid;gap:8px"><input type="text" data-vet="nome" aria-label="Nome del riquadro" value="${esc(v.nome)}"><select data-vet="va" aria-label="Dove porta">${(s.gruppi || []).map(g => `<option value="g-${esc(g.id)}">${esc(g.nome)}, tutte</option>`).join('')}${C.categorie.map(c => `<option value="c-${esc(c.id)}">${esc(c.nome)}, tutte</option>${c.sotto.map(x => `<option value="s-${esc(x.id)}">${esc(x.nome)}</option>`).join('')}`).join('')}</select><div class="atti"><button class="freccia" data-vz="-1" aria-label="Sposta su"${i ? '' : ' disabled'}>↑</button><button class="freccia" data-vz="1" aria-label="Sposta giù"${i < l.length - 1 ? '' : ' disabled'}>↓</button><label class="picc" style="cursor:pointer;display:inline-flex;align-items:center">Cambia foto<input type="file" accept="image/*" data-vf hidden></label><button data-vz="via" class="pericolo">Elimina</button></div></div></div>`).join('')}<label class="picc" style="justify-self:start;cursor:pointer;display:inline-flex;align-items:center">Aggiungi un riquadro con foto<input type="file" accept="image/*" data-vf="nuovo" hidden></label></div>
+${elenco('banner', 'Banner in home', 'Le lastre che scorrono in cima. Quella degli sconti si aggiunge da sola finché durano. Se cambi la foto, la grafica speciale lascia il posto alla tua foto.', s.banner, 'Aggiungi una lastra')}
+<div class="campo"><b>Sconti sulle paia Express</b><small>Il conto alla rovescia segue questa data. Scaduta, sezione e timer spariscono e tornano i prezzi pieni.</small><div class="due"><input type="text" data-sco="nome" aria-label="Nome degli sconti" value="${esc(s.sconti?.nome)}"><input type="datetime-local" data-sco="fino" aria-label="Scadenza" value="${s.sconti?.fino ? locale(s.sconti.fino) : ''}"></div><input type="text" data-sco="nota" aria-label="Nota sugli sconti" placeholder="Nota, per esempio: Spedizione gratuita in Italia" value="${esc(s.sconti?.nota)}"></div>
+${elenco('domande', 'Domande frequenti', 'Le prime quattro si vedono anche in home.', s.domande, 'Aggiungi una domanda')}
+${elenco('recensioni', 'Recensioni', 'Solo messaggi veri dei clienti, senza cognome.', s.recensioni?.lista, 'Aggiungi un messaggio ricevuto in DM')}
 <div class="campo"><b>In evidenza in home</b><small>Ogni sottocategoria scelta ha una sua fila di paia.</small><div class="gett">${tutteSotto().map(x => `<button data-ev="${esc(x.id)}" aria-pressed="${s.inEvidenza.includes(x.id)}">${esc(x.nome)}</button>`).join('')}</div></div></div>`;
   $('[data-im=used]').value = s.used; $$('[data-vet=va]').forEach((x, i) => { x.value = s.vetrina[i].va; });
 };
@@ -84,6 +96,11 @@ corpo.addEventListener('click', e => {
   if (d.nuovo) return modulo(d.nuovo);
   if ('altre' in d) { quante += 60; return righe(); }
   if (d.esempi) return cambia(() => { C[d.esempi] = C[d.esempi].filter(p => !p.esempio); }, 'Esempi eliminati.');
+  if (d.ez) {
+    const k = b.closest('[data-el]').dataset.el, l = listaDi(k), i = +b.closest('[data-i]')?.dataset.i;
+    if (d.ez === 'piu') { cambia(() => l.push(k === 'domande' ? { d: 'Nuova domanda', r: '' } : k === 'banner' ? { titolo: 'Nuovo titolo', testo: '', bottone: 'Guarda', va: 'nuovo', foto: l[0]?.foto || C.nuovo.find(p => p.foto.length).foto[0] } : { da: 'dm', nome: '', testo: '' })); const n = $(`[data-el="${k}"] details:last-of-type`); n.open = true; return n.querySelector('input,textarea').focus(); }
+    return d.ez === 'via' ? cambia(() => l.splice(i, 1), 'Eliminata.') : cambia(() => sposta(l, i, +d.ez));
+  }
   if (d.vz) { const l = C.impostazioni.vetrina, i = +b.closest('[data-v]').dataset.v; return d.vz === 'via' ? cambia(() => l.splice(i, 1), 'Riquadro eliminato.') : cambia(() => sposta(l, i, +d.vz)); }
   if (d.ev) return cambia(() => { const l = C.impostazioni.inEvidenza, i = l.indexOf(d.ev); i < 0 ? l.push(d.ev) : l.splice(i, 1); });
   if (d.az) {
@@ -104,6 +121,13 @@ corpo.addEventListener('click', e => {
 });
 corpo.addEventListener('change', async e => {
   const t = e.target, d = t.dataset;
+  if (d.ek) { const r = t.closest('[data-i]'), k = t.closest('[data-el]').dataset.el, i = +r.dataset.i; cambia(() => listaDi(k)[i][d.ek] = t.value.trim()); const n = $(`[data-el="${k}"] [data-i="${i}"]`); if (n) n.open = true; return; }
+  if (d.sco) { if (d.sco === 'fino' && !t.value) return; return cambia(() => (C.impostazioni.sconti ??= { nome: 'Sconti', fino: new Date().toISOString(), nota: '' })[d.sco] = d.sco === 'fino' ? new Date(t.value).toISOString() : t.value.trim()); }
+  if ('ef' in d) {
+    const f = t.files[0], i = +t.closest('[data-i]').dataset.i; if (!f) return;
+    try { const blob = await riduci(f), nome = `foto/banner-${Date.now().toString(36)}.jpg`; foto[nome] = { blob, url: URL.createObjectURL(blob) }; await fotoBozza.metti(nome, blob).catch(() => toast('Foto non salvata nella bozza: scarica l’aggiornamento prima di chiudere la pagina.')); cambia(() => { const b = C.impostazioni.banner[i]; b.foto = nome; delete b.stile; delete b.scarpe; delete b.nomi; }, 'Foto cambiata.'); } catch { toast(`Non riesco a leggere ${f.name}. Usa una foto JPG o PNG.`); }
+    return;
+  }
   if (d.vet) { const i = +t.closest('[data-v]').dataset.v; return cambia(() => C.impostazioni.vetrina[i][d.vet] = t.value.trim()); }
   if ('vf' in d) {
     const i = d.vf === 'nuovo' ? -1 : +t.closest('[data-v]').dataset.v, f = t.files[0]; if (!f) return;
@@ -211,7 +235,7 @@ const zip = async file => {
 const scaricaFile = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
 $('#scarica').onclick = async () => {
   C.aggiornato = new Date().toISOString(); B.dopo = 0; salva();
-  const usate = [...[...C.nuovo, ...C.used].flatMap(p => p.foto), ...(C.impostazioni.vetrina || []).map(v => v.foto)].filter(f => foto[f]), js = new Blob([scriviCatalogo(C)], { type: 'text/javascript' });
+  const usate = [...[...C.nuovo, ...C.used].flatMap(p => p.foto), ...[...(C.impostazioni.vetrina || []), ...(C.impostazioni.banner || [])].map(v => v.foto)].filter(f => foto[f]), js = new Blob([scriviCatalogo(C)], { type: 'text/javascript' });
   if (usate.length) scaricaFile(await zip([['dati/catalogo.js', js], ...[...new Set(usate)].map(f => [f, foto[f].blob])]), 'aggiornamento-ackicks.zip'); else scaricaFile(js, 'catalogo.js');
   const u = location.hostname.match(/^(.+)\.github\.io$/), repo = u && (location.pathname.split('/').length > 2 ? location.pathname.split('/')[1] : u[1] + '.github.io'), gh = repo && `https://github.com/${u[1]}/${repo}/upload/main${usate.length ? '' : '/dati'}`;
   const link = gh ? `<a href="${esc(gh)}" target="_blank" rel="noopener">Apri la pagina di caricamento su GitHub</a>.` : usate.length ? 'Apri il tuo repository su GitHub, poi Add file, Upload files.' : 'Apri il tuo repository su GitHub, entra nella cartella <b>dati</b>, poi Add file, Upload files.';

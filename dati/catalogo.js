@@ -15,12 +15,316 @@ window.CATALOGO = {
     "sconti": {
       "nome": "Sconti di Natale",
       "fino": "2026-12-31T23:59:59+01:00",
-      "nota": "Spedizione gratuita in Italia"
+      "nota": "Spedizione gratuita in Italia",
+      "scarpe": [
+        "foto/sconti-1.webp",
+        "foto/sconti-2.webp",
+        "foto/sconti-3.webp"
+      ]
+    },
+    "banner": [
+      {
+        "titolo": "Sneakers nuove e limitate",
+        "testo": "Più di 500 modelli tra Jordan, Nike, Adidas, New Balance e ASICS.",
+        "bottone": "Guarda il catalogo",
+        "va": "nuovo",
+        "foto": "foto/categoria-travis-scott.jpg",
+        "stile": "nastri",
+        "scarpe": [
+          "foto/b-nuovo-1.webp",
+          "foto/b-nuovo-2.webp",
+          "foto/b-nuovo-3.webp",
+          "foto/b-nuovo-4.webp",
+          "foto/b-nuovo-5.webp",
+          "foto/b-nuovo-6.webp",
+          "foto/b-nuovo-7.webp",
+          "foto/b-nuovo-8.webp",
+          "foto/b-nuovo-9.webp",
+          "foto/b-nuovo-10.webp",
+          "foto/b-nuovo-11.webp",
+          "foto/b-nuovo-12.webp"
+        ]
+      },
+      {
+        "titolo": "Jordan 4",
+        "testo": "Una silhouette, decine di colori. Trova la tua.",
+        "bottone": "Vedi le Jordan 4",
+        "va": "s-jordan-4",
+        "foto": "foto/categoria-jordan-4.jpg",
+        "stile": "colori",
+        "scarpe": [
+          "foto/b-jordan4-1.webp",
+          "foto/b-jordan4-2.webp",
+          "foto/b-jordan4-3.webp",
+          "foto/b-jordan4-4.webp",
+          "foto/b-jordan4-5.webp"
+        ],
+        "nomi": [
+          "Military Blue",
+          "Yellow Thunder",
+          "SB Pine Green",
+          "Orchid",
+          "Canyon Purple"
+        ]
+      },
+      {
+        "titolo": "SB Dunk",
+        "testo": "Collaborazioni e coppie che non passano inosservate.",
+        "bottone": "Vedi le SB Dunk",
+        "va": "s-sb-dunk",
+        "foto": "foto/categoria-sb-dunk.jpg",
+        "stile": "adesivi",
+        "scarpe": [
+          "foto/b-dunk-1.webp",
+          "foto/b-dunk-2.webp",
+          "foto/b-dunk-3.webp",
+          "foto/b-dunk-4.webp",
+          "foto/b-dunk-5.webp",
+          "foto/b-dunk-6.webp"
+        ]
+      },
+      {
+        "titolo": "New Balance",
+        "testo": "Dalla 9060 alla 550, in tutte le sfumature.",
+        "bottone": "Vedi le New Balance",
+        "va": "c-new-balance",
+        "foto": "foto/categoria-9060.jpg",
+        "stile": "fette",
+        "scarpe": [
+          "foto/b-9060-1.webp",
+          "foto/b-9060-2.webp",
+          "foto/b-9060-3.webp",
+          "foto/b-9060-4.webp"
+        ]
+      }
+    ],
+    "domande": [
+      {
+        "d": "Come faccio a ordinare?",
+        "r": "Apri il paio che ti interessa, tocca la tua taglia e premi “Scrivimi su Instagram”. Il messaggio si copia da solo: in chat ti basta incollarlo. Ti rispondo con disponibilità e prezzo, poi ci accordiamo su pagamento e consegna."
+      },
+      {
+        "d": "Le scarpe sono originali?",
+        "r": "Sì, vendo solo paia nuove e autentiche. Sono nel settore dal 2020 e controllo ogni paio di persona prima di spedirlo. In più lo verifico con due servizi di autenticazione, POIZON e Legit App."
+      },
+      {
+        "d": "Come si paga?",
+        "r": "Con bonifico bancario, Revolut o PayPal. Ci accordiamo in DM dopo che ti ho confermato disponibilità e prezzo: sul sito non si paga nulla."
+      },
+      {
+        "d": "In quanto tempo arrivano?",
+        "r": "Le paia Express sono già in magazzino e partono in 24-48 ore. Quelle su ordinazione arrivano di solito in 3-14 giorni lavorativi per i modelli più richiesti e in 3-20 per gli altri. In ogni scheda trovi il tempo indicativo."
+      },
+      {
+        "d": "Quanto costa la spedizione?",
+        "r": "In Italia è gratuita per gli ordini superiori a 200 €, altrimenti costa 6,99 €. All’estero costa sempre 24,99 €."
+      },
+      {
+        "d": "Come viene spedito il pacco? Posso seguirlo?",
+        "r": "Le scarpe viaggiano in doppia scatola, così quella originale resta protetta. Appena il pacco parte ti mando il codice di tracciamento."
+      },
+      {
+        "d": "Fai consegne a mano?",
+        "r": "Sì, in tutta la provincia di Ancona e dintorni. Scrivimi in DM e ci organizziamo per giorno e luogo."
+      },
+      {
+        "d": "Che differenza c’è tra Express e su ordinazione?",
+        "r": "Express vuol dire che il paio è già qui, nelle taglie indicate. Su ordinazione vuol dire che lo cerco apposta per te: per questo servono più giorni, ma puoi scegliere tra molti più modelli e taglie."
+      },
+      {
+        "d": "Perché alcuni prezzi sono indicativi?",
+        "r": "Il prezzo delle sneakers limitate cambia in base alla taglia e al momento. Dove vedi “da” oppure due cifre, il prezzo esatto per la tua taglia te lo confermo in DM prima dell’ordine, senza impegno."
+      },
+      {
+        "d": "Perché per la mia taglia leggo “su richiesta”?",
+        "r": "In questo momento è una taglia difficile da trovare e non ho un prezzo aggiornato. Scrivimi: controllo e ti dico se riesco a trovarla e a quanto."
+      },
+      {
+        "d": "Non trovo il modello che cerco: puoi procurarmelo?",
+        "r": "Probabilmente sì. Mandami in DM il nome del modello, o anche solo una foto, e la tua taglia."
+      },
+      {
+        "d": "Come scelgo la taglia giusta?",
+        "r": "Sul sito le taglie sono europee (EU). La calzata cambia da un modello all’altro: se hai dubbi, scrivimi il modello e la taglia che porti di solito e ti consiglio."
+      },
+      {
+        "d": "Gli sconti di Natale valgono su tutto?",
+        "r": "No, solo sulle paia Express in pronta consegna e nelle taglie indicate. Finiscono il 31 dicembre a mezzanotte.",
+        "solo": "sconti"
+      }
+    ],
+    "recensioni": {
+      "voto": "4,3",
+      "quante": 12,
+      "link": "https://it.trustpilot.com/review/ackicks.com",
+      "lista": [
+        {
+          "da": "tp",
+          "nome": "Mara",
+          "data": "settembre 2025",
+          "stelle": 4,
+          "titolo": "Adidas Spezial",
+          "testo": "Ordinato delle Adidas spezial. sito fatto bene, scarpe perfette e arrivate anche un po’ prima del previsto. La persona con la quale ho avuto a che fare gentilissima e disponibile. Consigliatissimi"
+        },
+        {
+          "da": "tp",
+          "nome": "Elisa",
+          "data": "gennaio 2025",
+          "stelle": 5,
+          "titolo": "Sito affidabile",
+          "testo": "Sito affidabile, scarpe arrivate in 3 giorni molto consigliato!"
+        },
+        {
+          "da": "tp",
+          "nome": "Cliente Trustpilot",
+          "data": "gennaio 2025",
+          "stelle": 5,
+          "titolo": "numero 1",
+          "testo": "Venditore affidabilissimo e velocissimo, ottima esperienza e persona super educata, se vi affidate a lui non sbaglierete sicuro."
+        },
+        {
+          "da": "tp",
+          "nome": "Chiara",
+          "data": "gennaio 2025",
+          "stelle": 5,
+          "titolo": "",
+          "testo": "Ho ordinato una Adidas spezial ed è arrivata in 3 giorni! Sito molto pratico complimenti!"
+        },
+        {
+          "da": "tp",
+          "nome": "Francesco G.",
+          "data": "novembre 2024",
+          "stelle": 5,
+          "titolo": "Air force 1 low bianche",
+          "testo": "Avevo un bisogno urgente di un paio di air force 1 low bianche. Sono riusciti nel giro di brevissimo tempo a procurarmele. Servizio perfetto scarpe perfette, consigliatissimo."
+        },
+        {
+          "da": "tp",
+          "nome": "Francesco C.",
+          "data": "settembre 2024",
+          "stelle": 5,
+          "titolo": "",
+          "testo": "Ordinato scarpe in 3 giorni sono arrivate. Tempistica ottima e servizio super impeccabile. Grazie mille e al prossimo acquisto 💪🏻"
+        },
+        {
+          "da": "tp",
+          "nome": "Steven J.",
+          "data": "agosto 2024",
+          "stelle": 5,
+          "titolo": "",
+          "testo": "Sin dalla prima volta che ne ho sentito parlare mi sono fidato e da allora sempre trovato bene, scarpe al prezzo giusto e spedizione rapida, dopo 2/3 ordini mi è stato dato anche dei buoni sconto da utilizzare per i miei acquisti sul sito, per la fiducia data, acquisterò ancora in futuro !!"
+        },
+        {
+          "da": "tp",
+          "nome": "Aida M.",
+          "data": "agosto 2024",
+          "stelle": 5,
+          "titolo": "",
+          "testo": "Personale gentilissimo e super disponibile, ciabatte perfette!"
+        },
+        {
+          "da": "tp",
+          "nome": "Gianmarco",
+          "data": "luglio 2024",
+          "stelle": 5,
+          "titolo": "ACKICKS perfetto!!!",
+          "testo": "Ottimo venditore, spedizione veloce, qualità eccelsa, prodotto arrivato senza alcun difetto, prezzi più bassi rispetto alla concorrenza. Consiglio!!"
+        },
+        {
+          "da": "tp",
+          "nome": "Aurora B.",
+          "data": "luglio 2024",
+          "stelle": 5,
+          "titolo": "",
+          "testo": "Prodotto conforme alla descrizione, arrivato per tempo"
+        },
+        {
+          "da": "tp",
+          "nome": "Nathan C.",
+          "data": "luglio 2024",
+          "stelle": 5,
+          "titolo": "",
+          "testo": "Super disponibile e presente. consegna in tempo 0 e prezzi onesti"
+        },
+        {
+          "da": "tp",
+          "nome": "Gabriele G.",
+          "data": "luglio 2024",
+          "stelle": 5,
+          "titolo": "Servizio eccellente",
+          "testo": "Servizio eccellente, merce corrispondente alle foto sul sito. 0 problemi e ottima comunicazione con il venditore"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Sono perfette, anzi, son ancora più belle che in foto! Volevo ringraziarvi perché siete stati professionali e disponibili, ricomprerò SICURAMENTE. Approvati 💪"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Tutto perfetto, spedizione velocissima e staff molto gentile ✅"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "grazie bro, scarpe arrivate prima del previsto, tutto al top ❤️🔥"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Super serio ed affidabile 💪🏻"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Sono appena arrivate, sono perfette. Grazie mille 😊😊 Sono proprio belle, mi piacciono tanto"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Ciao, sono arrivate ieri! Tutto perfetto grazie mille 🤩"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "ottimo venditore meet up organizzato in 2 giorni tutto apposto 🔥"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Serietà sempre top 🔥 Comprerò di nuovo."
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Tutto perfetto, grazie ancora! Alla prossima 👌🏼"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Scusami l’ora, le ho viste e provate ora. Perfette. Grazie mille!"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Scarpe perfette, grazie ancora!"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "ciao, sì erano perfette grazie mille"
+        },
+        {
+          "da": "dm",
+          "nome": "",
+          "testo": "Grazie mille della disponibilità"
+        }
+      ]
     },
     "garanzie": [
       {
         "titolo": "Autenticità garantita",
-        "testo": "Tutti gli articoli vengono controllati prima della spedizione."
+        "testo": "Ogni paio viene controllato prima della spedizione, anche con POIZON e Legit App."
       },
       {
         "titolo": "Spedizione gratuita",
