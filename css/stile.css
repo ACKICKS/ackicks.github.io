@@ -357,3 +357,4 @@ main:focus{outline:0}
   .info .bottoni .bott{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.info .taglie button:disabled{background:#f1f2f6;border-color:var(--riga);color:#5c637d;cursor:not-allowed}.info .taglie button:disabled small{color:#5c637d}
