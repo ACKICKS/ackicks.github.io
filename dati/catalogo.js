@@ -5,7 +5,7 @@
    - "express": taglie già in magazzino; [] = solo su ordinazione
    - "prezzo": numero, oppure null = su richiesta */
 window.CATALOGO = {
-  "aggiornato": "2026-12-29T19:00:00.000Z",
+  "aggiornato": "2026-12-30T11:20:00.000Z",
   "impostazioni": {
     "instagram": "ac._kicks_",
     "titolo": "Sneakers nuove e limitate",
@@ -578,6 +578,7 @@ window.CATALOGO = {
     {"id":"jordan-4-a-ma-maniere-violet-ore","nome":"Jordan 4 A Ma Maniére Violet Ore","tag":["jordan-4"],"prezzo":295,"taglie":["36","37.5","38","38.5","39","40","40.5","41","42","42.5","43","44","44.5","45","45.5","46","47.5"],"express":[],"consegna":"","foto":["foto/jordan-4-a-ma-maniere-violet-ore-1.jpg"],"note":"","prezzoMax":395},
     {"id":"jordan-4-nigel-sylvester-brick-by-brick","nome":"Jordan 4 Nigel Sylvester Brick by Brick","tag":["jordan-4"],"prezzo":505,"taglie":["39","40","40.5","41","42","42.5","43","44","44.5","45","45.5","46","47"],"express":[],"consegna":"","foto":["foto/jordan-4-nigel-sylvester-brick-by-brick-1.jpg"],"note":"","prezzoMax":729},
     {"id":"jordan-4-nigel-sylvester-brick-after-brick","nome":"Jordan 4 Nigel Sylvester Brick After Brick","tag":["jordan-4"],"prezzo":289,"taglie":["36","36.5","37.5","38","38.5","39","40","40.5","41","42","42.5","43","44","44.5","45","45.5","46","47","47.5","48.5"],"express":[],"consegna":"","foto":["foto/jordan-4-nigel-sylvester-brick-after-brick-1.jpg","foto/jordan-4-nigel-sylvester-brick-after-brick-2.jpg","foto/jordan-4-nigel-sylvester-brick-after-brick-3.jpg","foto/jordan-4-nigel-sylvester-brick-after-brick-4.jpg","foto/jordan-4-nigel-sylvester-brick-after-brick-5.jpg"],"note":"","uscita":"2026-05","prezzoMax":315},
+    {"id":"jordan-4-retro-bin-23","nome":"Jordan 4 Retro Bin 23","tag":["jordan-4"],"prezzo":785,"taglie":["40","40.5","41","42","42.5","43","44","44.5","45","45.5","46","47","47.5"],"express":[],"consegna":"","foto":["foto/jordan-4-retro-bin-23-1.jpg","foto/jordan-4-retro-bin-23-2.jpg","foto/jordan-4-retro-bin-23-3.jpg","foto/jordan-4-retro-bin-23-4.jpg","foto/jordan-4-retro-bin-23-5.jpg"],"note":"","uscita":"2026-12","prezzi":{"40":1565,"41":1129,"42":1135,"43":785,"44":1585,"45":1285,"46":1255,"40.5":1585,"42.5":1139,"44.5":1309,"45.5":2175}},
     {"id":"jordan-4-off-white-sail","nome":"Jordan 4 Off-White Sail","tag":["jordan-4","jordan-x-off-white"],"prezzo":719,"taglie":["36","36.5","37.5","38","38.5","39","40","40.5","41","42","42.5","43","44","44.5","45"],"express":[],"consegna":"","foto":["foto/jordan-4-off-white-sail-1.jpg"],"note":""},
     {"id":"jordan-4-travis-scott-cactus-jack","nome":"Jordan 4 Travis Scott Cactus Jack","tag":["jordan-4","jordan-x-travis-scott"],"prezzo":1165,"taglie":["40","40.5","41","42","42.5","43","44","44.5","45","45.5","46"],"express":[],"consegna":"","foto":["foto/jordan-4-travis-scott-cactus-jack-1.jpg"],"note":""},
     {"id":"jordan-4-cozy-girl-w","nome":"Jordan 4 Cozy Girl (W)","tag":["jordan-4"],"prezzo":195,"taglie":["36","36.5","37.5","38","38.5","39","40","40.5","41","42","42.5","43","44","44.5"],"express":["39"],"consegna":"","foto":["foto/jordan-4-cozy-girl-w-1.jpg"],"note":"","prezzoExpress":{"prezzo":309.99,"scontato":179.99,"dopo":285},"prezzoMax":275},
