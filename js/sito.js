@@ -24,19 +24,29 @@ const expr = p => p.express || [];
 const mesi = m => { const [a, b] = m.split('-').map(Number), o = new Date(); return (o.getFullYear() - a) * 12 + o.getMonth() + 1 - b; };
 const recente = p => !!p.uscita && mesi(p.uscita) < (S.mesiRelease || 12);
 // paia già in casa: prezzo proprio, scontato finché durano gli sconti
-const saldi = S.sconti && Date.now() < Date.parse(S.sconti.fino) ? S.sconti : null;
-const prEx = p => p.prezzoExpress && expr(p).length ? (saldi && p.prezzoExpress.scontato ? { ora: p.prezzoExpress.scontato, prima: p.prezzoExpress.prezzo } : { ora: !saldi && p.prezzoExpress.dopo || p.prezzoExpress.prezzo }) : null;
-const scontato = p => !!prEx(p)?.prima;
+const natale = S.sconti && Date.now() < Date.parse(S.sconti.fino) ? S.sconti : null;
+// sconti su ordinazione: partono e finiscono da soli; poi il paio torna al prezzo pieno deciso
+const promo = S.promo && Date.now() >= Date.parse(S.promo.dal) && Date.now() < Date.parse(S.promo.fino) ? S.promo : null;
+const saldi = natale || promo;
+if (S.promo && Date.now() >= Date.parse(S.promo.dal)) nuovi.forEach(p => {
+  const x = p.saldo; if (!x) return;
+  const v = promo ? x.prezzo : x.pieno;
+  p.prezzi = Object.fromEntries(p.taglie.map(t => [t, v])); p.prezzo = v; p.prezzoFisso = true; delete p.prezzoMax;
+  if (promo) { p.prima = x.prima; delete p.prezzoExpress; }
+});
+const prEx = p => p.prezzoExpress && expr(p).length ? (natale && p.prezzoExpress.scontato ? { ora: p.prezzoExpress.scontato, prima: p.prezzoExpress.prezzo } : { ora: !natale && p.prezzoExpress.dopo || p.prezzoExpress.prezzo }) : null;
+const scontato = p => !!(prEx(p)?.prima || promo && p.saldo);
 const LISTE = { ...(saldi && { sconti: { nome: saldi.nome, si: scontato } }), best: { nome: 'Best seller', si: p => p.bestSeller }, release: { nome: 'Nuove release', si: recente } };
 // gruppi: più sottocategorie in una pagina sola (es. Jordan 1 = High, Low e Mid)
 const gruppi = Object.fromEntries((S.gruppi || []).map(g => [g.id, g]));
 const inLista = k => { const l = nuovi.filter(LISTE[k].si); return k === 'release' ? l.sort((a, b) => b.uscita.localeCompare(a.uscita)) : k === 'sconti' ? l.sort((a, b) => quanto(b) - quanto(a)) : l; };
 // sconto in percentuale, per difetto
-const quanto = p => { const x = prEx(p); return x?.prima ? Math.floor((1 - x.ora / x.prima) * 100) : 0; };
+const quanto = p => { const x = prEx(p) || p.prima && { ora: p.prezzo, prima: p.prima }; return x?.prima ? Math.floor((1 - x.ora / x.prima) * 100) : 0; };
 const liste = Object.keys(LISTE).filter(k => nuovi.some(LISTE[k].si));
 const garanzie = (c, h) => S.garanzie?.length ? `<ul class="${c}">${S.garanzie.map(g => `<li><${h}>${esc(g.titolo)}</${h}><p>${esc(g.testo)}</p></li>`).join('')}</ul>` : '';
 const euro = n => Number(n).toLocaleString('it-IT', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
 const prezzo = p => p.prezzo == null ? 'Prezzo su richiesta' : p.prezzoMax ? euro(p.prezzo).replace(' €', '') + '–' + euro(p.prezzoMax) : (p.taglie && p.prezzoFisso !== true ? 'da ' : '') + euro(p.prezzo);
+const barrato = p => p.prima ? ` <s>${euro(p.prima)}</s>` : '';
 const euroEx = x => euro(x.ora) + (x.prima ? ` <s>${euro(x.prima)}</s>` : '');
 const minimo = p => { const x = prEx(p); return x && p.prezzo != null ? Math.min(x.ora, p.prezzo) : x ? x.ora : p.prezzo; };
 // fasce di prezzo del filtro: un paio compare in ogni fascia toccata dai suoi prezzi
@@ -60,7 +70,7 @@ const vuota = p => window.sagoma(p.id, alta(p)) + '<span class="attesa">Foto in 
 const targa = (t, c = '') => `<span class="targa ${c}">${esc(t)}</span>`;
 const esempio = p => p.esempio ? targa('Esempio', 'lieve') : '';
 const scheda = p => `<a class="paio" href="#p-${esc(p.id)}"><div class="foto">${p.foto?.[0] ? immagine(p.foto[0], p.nome, 1) : vuota(p)}<div class="targhe">${quanto(p) ? targa('−' + quanto(p) + '%', 'saldo') : ''}${expr(p).length ? targa('Express 24-48h') : ''}${esempio(p)}</div></div>
-<h3>${esc(p.nome)}</h3><p class="prezzo">${prEx(p) ? euroEx(prEx(p)) : prezzo(p)}</p><p class="tg">${expr(p).length && expr(p).length < p.taglie.length ? 'Express: ' + expr(p).map(esc).join(', ') : esc(fraTaglie(p.taglie))}</p>${prEx(p) && expr(p).length < p.taglie.length ? `<p class="tg">Altre taglie: ${prezzo(p).toLowerCase()}</p>` : ''}</a>`;
+<h3>${esc(p.nome)}</h3><p class="prezzo">${prEx(p) ? euroEx(prEx(p)) : prezzo(p) + barrato(p)}</p><p class="tg">${!(promo && p.saldo) && expr(p).length && expr(p).length < p.taglie.length ? 'Express: ' + expr(p).map(esc).join(', ') : esc(fraTaglie(p.taglie))}</p>${prEx(p) && expr(p).length < p.taglie.length ? `<p class="tg">Altre taglie: ${prezzo(p).toLowerCase()}</p>` : ''}</a>`;
 const schedaU = p => `<a class="paio${p.venduto ? ' venduto' : ''}" href="#u-${esc(p.id)}"><div class="foto">${p.foto?.[0] ? immagine(p.foto[0], p.nome, 1) : vuota(p)}<div class="targhe">${targa(voto(p.voto), 'scura')}${esempio(p)}</div>${p.venduto ? '<span class="venduta">Venduto</span>' : ''}</div>
 <h3>${esc(p.nome)}</h3><p class="prezzo">${prezzo(p)}</p><p class="tg">Taglia ${esc(p.taglia)}${p.legit ? ', legit check fatto' : ''}</p></a>`;
 const fila = (titolo, testo, link, lista, fn) => lista.length ? `<section class="sez dentro"><div class="capo"><div><h2>${esc(titolo)}</h2>${testo ? `<p>${esc(testo)}</p>` : ''}</div><a href="${link}">Vedi tutte</a></div><div class="fila">${lista.slice(0, 10).map(fn).join('')}</div></section>` : '';
@@ -73,7 +83,7 @@ const due = n => String(n).padStart(2, '0');
 const NOMI = [['giorno', 'giorni'], ['ora', 'ore'], ['min', 'min'], ['sec', 'sec']];
 const timer = () => `<span class="timer" role="timer" data-timer aria-label="Tempo rimasto">${pezzi().map((n, i) => `<span><b>${i ? due(n) : n}</b><small>${NOMI[i][n === 1 ? 0 : 1]}</small></span>`).join('')}</span>`;
 const breve = () => { const [g, o, m, s] = pezzi(); return (g ? g + 'g ' : '') + due(o) + ':' + due(m) + ':' + due(s); };
-const ultime = () => fine - Date.now() < 864e5 ? 'Ultime ore' : 'Ultimi giorni';
+const ultime = () => fine - Date.now() < 864e5 ? 'Ultime ore' : fine - Date.now() < 4 * 864e5 ? 'Ultimi giorni' : `Hai tempo fino al ${new Date(fine).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`;
 const batti = () => {
   if (Date.now() >= fine) return location.reload(); // finiti gli sconti la pagina si ricarica con i prezzi nuovi
   const p = pezzi();
@@ -119,7 +129,7 @@ const SCENE = {
 const scena = b => `<div class="scena">${SCENE[b.stile](b.scarpe, b.nomi)}</div>`;
 // banner a scorrimento: la lastra degli sconti compare da sola finché durano
 const giro = sc => {
-  const l = [...(sc.length ? [{ sconti: 1, titolo: saldi.nome, testo: `${ultime()} per prenderle a questo prezzo. Paia già in magazzino, spedite in 24-48h.`, bottone: 'Vedi gli sconti', va: 'sconti', foto: saldi.foto || sc[0].foto[0] }] : []), ...(S.banner?.length ? S.banner : [{ titolo: S.titolo, testo: S.sottotitolo, bottone: 'Guarda il catalogo', va: 'nuovo', foto: 'loghi/ackicks-tondo.png' }])];
+  const l = [...(sc.length ? [{ sconti: 1, titolo: saldi.nome, testo: `${ultime()} per prenderle a questo prezzo. ${natale ? 'Paia già in magazzino, spedite in 24-48h.' : saldi.testo || ''}`, bottone: 'Vedi gli sconti', va: 'sconti', foto: saldi.foto || sc[0].foto[0] }] : []), ...(S.banner?.length ? S.banner : [{ titolo: S.titolo, testo: S.sottotitolo, bottone: 'Guarda il catalogo', va: 'nuovo', foto: 'loghi/ackicks-tondo.png' }])];
   return `<section class="giro" aria-roledescription="carosello" aria-label="In primo piano"><div class="lastre" id="lastre">${l.map((b, i) => `<div class="lastra${b.sconti ? ' saldi' : SCENE[b.stile] && b.scarpe?.length ? ' ' + b.stile : ''}" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} di ${l.length}"><div class="lastra-testo"><h${i ? 2 : 1}>${esc(b.titolo)}</h${i ? 2 : 1}><p>${esc(b.testo)}</p>${b.sconti ? timer() : ''}<a class="bott bianco" href="#${esc(b.va)}">${esc(b.bottone)}</a></div>${b.sconti && saldi.scarpe?.length ? `<div class="botto"><p class="cifra"><small>fino al</small>−${quanto(sc[0])}%</p>${saldi.scarpe.map(f => `<img src="${esc(f)}" alt="">`).join('')}</div>` : SCENE[b.stile] && b.scarpe?.length ? scena(b) : `<div class="lastra-foto"><img src="${esc(fotoNuove[b.foto] || b.foto)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}></div>`}</div>`).join('')}</div>${l.length > 1 ? `<div class="giro-com"><button class="ferma" id="ferma" aria-label="Ferma lo scorrimento"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>${l.map((b, i) => `<button class="tacca" data-lastra="${i}" aria-label="Vai a ${esc(b.titolo)}"></button>`).join('')}</div>` : ''}</section>`;
 };
 let tGiro;
@@ -139,7 +149,7 @@ const gira = () => {
   tGiro = setInterval(() => { if (!v.isConnected) return clearInterval(tGiro); if (!fermo && !sopra && !document.hidden) va((dove() + 1) % t.length); }, 5500);
 };
 const offerta = sc => `<section class="offerta"><div class="dentro sez"><div class="offerta-capo"><div><h2>${esc(saldi.nome)}</h2><p>${ultime()}. Allo scadere del tempo i prezzi risalgono.${saldi.nota ? ' ' + esc(saldi.nota) + '.' : ''}</p></div>${timer()}</div><div class="fila">${sc.map(scheda).join('')}</div><a class="bott bianco" href="#sconti">Vedi tutte le offerte</a></div></section>`;
-const dom = () => (S.domande || []).filter(x => x.solo !== 'sconti' || saldi);
+const dom = () => (S.domande || []).filter(x => !x.solo || (x.solo === 'sconti' ? natale : promo));
 const fisarmonica = l => `<div class="domande">${l.map(x => `<details><summary>${esc(x.d)}</summary><p>${esc(x.r)}</p></details>`).join('')}</div>`;
 // recensioni: Trustpilot e messaggi ricevuti in DM
 const REC = S.recensioni?.lista || [];
@@ -265,16 +275,16 @@ const prodotto = p => {
   const tg = [...p.taglie].sort(perT), finite = (p.esaurite || []).filter(t => !p.taglie.includes(t)), ex = expr(p), T = p.tag.filter(t => sotto[t]);
   let sc = tg.length === 1 ? tg[0] : F.taglie.size === 1 && tg.includes([...F.taglie][0]) ? [...F.taglie][0] : null;
   const cons = p.consegna || S.consegna;
-  main.innerHTML = `<div class="dentro"><a class="indietro" href="#s-${esc(T[0] || '')}" data-indietro>Indietro</a><div class="prod">${galleria(p)}<div class="info"><p class="briciole">${T.map(t => `<a href="#s-${esc(t)}">${esc(sotto[t].nome)}</a>`).join(', ')}</p><h1>${esc(p.nome)}</h1><p class="prezzo" id="pr" aria-live="polite">${prezzo(p)}</p><p class="prnota" id="prn"></p>${scontato(p) ? `<div class="scade" id="scade"><span>L’offerta finisce tra</span>${timer()}</div>` : ''}
+  main.innerHTML = `<div class="dentro"><a class="indietro" href="#s-${esc(T[0] || '')}" data-indietro>Indietro</a><div class="prod">${galleria(p)}<div class="info"><p class="briciole">${T.map(t => `<a href="#s-${esc(t)}">${esc(sotto[t].nome)}</a>`).join(', ')}</p><h1>${esc(p.nome)}</h1><p class="prezzo" id="pr" aria-live="polite">${prezzo(p) + barrato(p)}</p><p class="prnota" id="prn"></p>${scontato(p) ? `<div class="scade" id="scade"><span>L’offerta finisce tra</span>${timer()}</div>` : ''}
 <div class="targhe" style="margin-top:14px">${ex.length ? targa('Express 24-48h') : targa('Su ordinazione', 'scura')}${p.esempio ? targa('Esempio', 'scura') : ''}</div>${p.note ? `<p>${esc(p.note)}</p>` : ''}
 <h2>Taglia EU</h2><div class="taglie" id="tg"></div><p class="consegna" id="cons"></p><h2>Il tuo messaggio</h2>${contatto()}${garanzie('sicure-p', 'h3')}</div></div></div>
 ${fila('Altre ' + (sotto[T[0]]?.nome || ''), '', '#s-' + (T[0] || ''), nuovi.filter(x => x !== p && T[0] && x.tag.includes(T[0])), scheda)}`;
   const agg = () => {
     $('#tg').innerHTML = [...tg, ...finite].sort(perT).map(t => finite.includes(t) ? `<button disabled><span><s>${esc(t)}</s><small>Esaurito</small></span></button>` : `<button data-sc="${esc(t)}" aria-pressed="${t === sc}"><span>${esc(t)}${ex.includes(t) ? '<small>Express</small>' : ''}</span></button>`).join('') || 'Taglie su richiesta';
     const e = sc && ex.includes(sc), casa = prEx(p), mio = casa && (e || !sc), suo = mio && e ? casa.ora : p.prezzi && sc ? p.prezzi[sc] : null;
-    if (mio) $('#pr').innerHTML = euroEx(casa); else $('#pr').textContent = suo ? euro(suo) : p.prezzi && sc ? 'Prezzo su richiesta' : prezzo(p);
-    $('#prn').textContent = mio ? `${ex.length === 1 ? 'Taglia' : 'Taglie'} ${ex.join(', ')} in pronta consegna.${casa.prima ? ` ${S.sconti.nome} fino al ${new Date(S.sconti.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}.` : ''}${casa.prima && S.sconti.nota ? ` ${S.sconti.nota}.` : ''}${!e && ex.length < tg.length ? ` Altre taglie su ordinazione: ${prezzo(p).toLowerCase()}.` : ''}` : p.prezzo == null ? 'Scrivimi e ti dico il prezzo in DM.' : suo ? `Prezzo per la taglia ${sc}. Te lo confermo in DM.` : p.prezzi ? (sc ? 'Per sapere il prezzo di questa taglia contattaci in DM.' : 'Tocca la tua taglia per vedere il prezzo.') : `Prezzo indicativo: quello esatto per la tua taglia te lo dico in DM su Instagram.${p.prezzoMax ? ' Le taglie più rare possono costare di più.' : ''}`;
-    if ($('#scade')) $('#scade').hidden = !mio;
+    if (mio) $('#pr').innerHTML = euroEx(casa); else $('#pr').innerHTML = (suo ? euro(suo) : p.prezzi && sc ? 'Prezzo su richiesta' : prezzo(p)) + (e ? '' : barrato(p));
+    $('#prn').textContent = mio ? `${ex.length === 1 ? 'Taglia' : 'Taglie'} ${ex.join(', ')} in pronta consegna.${casa.prima ? ` ${S.sconti.nome} fino al ${new Date(S.sconti.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}.` : ''}${casa.prima && S.sconti.nota ? ` ${S.sconti.nota}.` : ''}${!e && ex.length < tg.length ? ` Altre taglie su ordinazione: ${prezzo(p).toLowerCase()}.` : ''}` : promo && p.saldo ? `${promo.nome} fino al ${new Date(promo.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}, stesso prezzo per tutte le taglie.` : p.prezzo == null ? 'Scrivimi e ti dico il prezzo in DM.' : suo ? `Prezzo per la taglia ${sc}. Te lo confermo in DM.` : p.prezzi ? (sc ? 'Per sapere il prezzo di questa taglia contattaci in DM.' : 'Tocca la tua taglia per vedere il prezzo.') : `Prezzo indicativo: quello esatto per la tua taglia te lo dico in DM su Instagram.${p.prezzoMax ? ' Le taglie più rare possono costare di più.' : ''}`;
+    if ($('#scade')) $('#scade').hidden = !mio && !(promo && p.saldo);
     $('#cons').textContent = !sc && ex.length && ex.length < tg.length ? `Consegna: 24-48h per le taglie Express, ${cons} per le altre (tempi indicativi).` : e || (!sc && ex.length) ? 'Consegna: già in magazzino, 24-48h.' : `Consegna: ${cons} (tempi indicativi).`;
     $('#msg').textContent = `Ciao! Mi interessano le ${p.nome}${sc ? ` in taglia ${sc} EU` : ''}${e ? ', in consegna Express' : ''}. ${suo ? `Sono disponibili a ${euro(suo)}?` : p.prezzo == null || (mio && !sc) ? 'Sono disponibili e a che prezzo?' : 'Sono disponibili? Mi dici il prezzo esatto?'}`;
   };
