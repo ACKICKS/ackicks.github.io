@@ -25,14 +25,14 @@ const mesi = m => { const [a, b] = m.split('-').map(Number), o = new Date(); ret
 const recente = p => !!p.uscita && mesi(p.uscita) < (S.mesiRelease || 12);
 // paia già in casa: prezzo proprio, scontato finché durano gli sconti
 const natale = S.sconti && Date.now() < Date.parse(S.sconti.fino) ? S.sconti : null;
-// sconti su ordinazione: partono e finiscono da soli; poi il paio torna al prezzo pieno deciso
+// saldi: partono e finiscono da soli; prima e dopo vale il prezzo pieno. taglie = eccezioni [saldo, pieno]
 const promo = S.promo && Date.now() >= Date.parse(S.promo.dal) && Date.now() < Date.parse(S.promo.fino) ? S.promo : null;
 const saldi = natale || promo;
-if (S.promo && Date.now() >= Date.parse(S.promo.dal)) nuovi.forEach(p => {
+nuovi.forEach(p => {
   const x = p.saldo; if (!x) return;
-  const v = promo ? x.prezzo : x.pieno;
-  p.prezzi = Object.fromEntries(p.taglie.map(t => [t, v])); p.prezzo = v; p.prezzoFisso = true; delete p.prezzoMax;
-  if (promo) { p.prima = x.prima; p.listino = x.listino; delete p.prezzoExpress; }
+  const v = promo ? x.prezzo : x.pieno, k = promo ? 0 : 1;
+  p.prezzi = Object.fromEntries(p.taglie.map(t => [t, x.taglie?.[t]?.[k] ?? v])); p.prezzo = v; p.prezzoFisso = !x.taglie; delete p.prezzoMax;
+  if (promo) { p.prima = x.pieno; delete p.prezzoExpress; }
 });
 const prEx = p => p.prezzoExpress && expr(p).length ? (natale && p.prezzoExpress.scontato ? { ora: p.prezzoExpress.scontato, prima: p.prezzoExpress.prezzo } : { ora: !natale && p.prezzoExpress.dopo || p.prezzoExpress.prezzo }) : null;
 const scontato = p => !!(prEx(p)?.prima || promo && p.saldo);
@@ -46,7 +46,7 @@ const liste = Object.keys(LISTE).filter(k => nuovi.some(LISTE[k].si));
 const garanzie = (c, h) => S.garanzie?.length ? `<ul class="${c}">${S.garanzie.map(g => `<li><${h}>${esc(g.titolo)}</${h}><p>${esc(g.testo)}</p></li>`).join('')}</ul>` : '';
 const euro = n => Number(n).toLocaleString('it-IT', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
 const prezzo = p => p.prezzo == null ? 'Prezzo su richiesta' : p.prezzoMax ? euro(p.prezzo).replace(' €', '') + '–' + euro(p.prezzoMax) : (p.taglie && p.prezzoFisso !== true ? 'da ' : '') + euro(p.prezzo);
-const barrato = p => p.prima ? ` <s>${p.listino ? 'listino ' : ''}${euro(p.prima)}</s>` : '';
+const barrato = (p, t) => p.prima ? ` <s>${euro(p.saldo.taglie?.[t]?.[1] ?? p.prima)}</s>` : '';
 const euroEx = x => euro(x.ora) + (x.prima ? ` <s>${euro(x.prima)}</s>` : '');
 const minimo = p => { const x = prEx(p); return x && p.prezzo != null ? Math.min(x.ora, p.prezzo) : x ? x.ora : p.prezzo; };
 // fasce di prezzo del filtro: un paio compare in ogni fascia toccata dai suoi prezzi
@@ -282,8 +282,8 @@ ${fila('Altre ' + (sotto[T[0]]?.nome || ''), '', '#s-' + (T[0] || ''), nuovi.fil
   const agg = () => {
     $('#tg').innerHTML = [...tg, ...finite].sort(perT).map(t => finite.includes(t) ? `<button disabled><span><s>${esc(t)}</s><small>Esaurito</small></span></button>` : `<button data-sc="${esc(t)}" aria-pressed="${t === sc}"><span>${esc(t)}${ex.includes(t) ? '<small>Express</small>' : ''}</span></button>`).join('') || 'Taglie su richiesta';
     const e = sc && ex.includes(sc), casa = prEx(p), mio = casa && (e || !sc), suo = mio && e ? casa.ora : p.prezzi && sc ? p.prezzi[sc] : null;
-    if (mio) $('#pr').innerHTML = euroEx(casa); else $('#pr').innerHTML = (suo ? euro(suo) : p.prezzi && sc ? 'Prezzo su richiesta' : prezzo(p)) + (e ? '' : barrato(p));
-    $('#prn').textContent = mio ? `${ex.length === 1 ? 'Taglia' : 'Taglie'} ${ex.join(', ')} in pronta consegna.${casa.prima ? ` ${S.sconti.nome} fino al ${new Date(S.sconti.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}.` : ''}${casa.prima && S.sconti.nota ? ` ${S.sconti.nota}.` : ''}${!e && ex.length < tg.length ? ` Altre taglie su ordinazione: ${prezzo(p).toLowerCase()}.` : ''}` : promo && p.saldo ? `${promo.nome} fino al ${new Date(promo.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}, stesso prezzo per tutte le taglie.${p.listino ? ` Listino: prezzo ufficiale ${p.listino}.` : ''}` : p.prezzo == null ? 'Scrivimi e ti dico il prezzo in DM.' : suo ? `Prezzo per la taglia ${sc}. Te lo confermo in DM.` : p.prezzi ? (sc ? 'Per sapere il prezzo di questa taglia contattaci in DM.' : 'Tocca la tua taglia per vedere il prezzo.') : `Prezzo indicativo: quello esatto per la tua taglia te lo dico in DM su Instagram.${p.prezzoMax ? ' Le taglie più rare possono costare di più.' : ''}`;
+    if (mio) $('#pr').innerHTML = euroEx(casa); else $('#pr').innerHTML = (suo ? euro(suo) : p.prezzi && sc ? 'Prezzo su richiesta' : prezzo(p)) + (e ? '' : barrato(p, sc));
+    $('#prn').textContent = mio ? `${ex.length === 1 ? 'Taglia' : 'Taglie'} ${ex.join(', ')} in pronta consegna.${casa.prima ? ` ${S.sconti.nome} fino al ${new Date(S.sconti.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}.` : ''}${casa.prima && S.sconti.nota ? ` ${S.sconti.nota}.` : ''}${!e && ex.length < tg.length ? ` Altre taglie su ordinazione: ${prezzo(p).toLowerCase()}.` : ''}` : promo && p.saldo ? `${promo.nome} fino al ${new Date(promo.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}${p.saldo.taglie ? '. Tocca la tua taglia per vedere il prezzo.' : ', stesso prezzo per tutte le taglie.'}` : p.prezzo == null ? 'Scrivimi e ti dico il prezzo in DM.' : suo ? `Prezzo per la taglia ${sc}. Te lo confermo in DM.` : p.prezzi ? (sc ? 'Per sapere il prezzo di questa taglia contattaci in DM.' : 'Tocca la tua taglia per vedere il prezzo.') : `Prezzo indicativo: quello esatto per la tua taglia te lo dico in DM su Instagram.${p.prezzoMax ? ' Le taglie più rare possono costare di più.' : ''}`;
     if ($('#scade')) $('#scade').hidden = !mio && !(promo && p.saldo);
     $('#cons').textContent = !sc && ex.length && ex.length < tg.length ? `Consegna: 24-48h per le taglie Express, ${cons} per le altre (tempi indicativi).` : e || (!sc && ex.length) ? 'Consegna: già in magazzino, 24-48h.' : `Consegna: ${cons} (tempi indicativi).`;
     $('#msg').textContent = `Ciao! Mi interessano le ${p.nome}${sc ? ` in taglia ${sc} EU` : ''}${e ? ', in consegna Express' : ''}. ${suo ? `Sono disponibili a ${euro(suo)}?` : p.prezzo == null || (mio && !sc) ? 'Sono disponibili e a che prezzo?' : 'Sono disponibili? Mi dici il prezzo esatto?'}`;
