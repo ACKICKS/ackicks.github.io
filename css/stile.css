@@ -358,3 +358,5 @@ main:focus{outline:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .info .taglie button:disabled{background:#f1f2f6;border-color:var(--riga);color:#5c637d;cursor:not-allowed}.info .taglie button:disabled small{color:#5c637d}
+
+.codice{margin:6px 0 0;font-size:15px;color:var(--tenue)}.codice b{font-weight:600;color:var(--blu);user-select:all}

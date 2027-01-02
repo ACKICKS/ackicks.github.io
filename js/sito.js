@@ -39,10 +39,12 @@ const scontato = p => !!(prEx(p)?.prima || promo && p.saldo);
 // stesso modello in versione uomo e GS: si riconoscono dal nome
 const gs = p => / \(GS\)$/.test(p.nome), base = p => p.nome.replace(/ \((GS|W)\)$/, '');
 const coppia = p => nuovi.find(x => x !== p && gs(x) !== gs(p) && base(x) === base(p));
-const LISTE = { ...(saldi && { sconti: { nome: saldi.nome, si: scontato } }), best: { nome: 'Best seller', si: p => p.bestSeller && !(gs(p) && coppia(p)) }, release: { nome: 'Nuove release', si: recente } };
+const minimo = p => { const x = prEx(p); return x && p.prezzo != null ? Math.min(x.ora, p.prezzo) : x ? x.ora : p.prezzo; };
+const LISTE = { ...(saldi && { sconti: { nome: saldi.nome, si: scontato } }), best: { nome: 'Best seller', si: p => p.bestSeller && !(gs(p) && coppia(p)) }, release: { nome: 'Nuove release', si: recente }, sotto150: { nome: 'Sotto i 150 €', si: p => minimo(p) != null && minimo(p) < 150 } };
 // gruppi: più sottocategorie in una pagina sola (es. Jordan 1 = High, Low e Mid)
 const gruppi = Object.fromEntries((S.gruppi || []).map(g => [g.id, g]));
 const inLista = k => { const l = nuovi.filter(LISTE[k].si); return k === 'release' ? l.sort((a, b) => b.uscita.localeCompare(a.uscita)) : k === 'sconti' ? l.sort((a, b) => quanto(b) - quanto(a)) : l; };
+const vociMenu = () => { const v = liste.map(k => [k, LISTE[k].nome]); if (nuovi.some(p => expr(p).length)) v.splice(v[0]?.[0] === 'sconti' ? 1 : 0, 0, ['express', 'Express']); return v; };
 // sconto in percentuale, per difetto
 const quanto = p => { const x = prEx(p) || p.prima && { ora: p.prezzo, prima: p.prima }; return x?.prima ? Math.floor((1 - x.ora / x.prima) * 100) : 0; };
 const liste = Object.keys(LISTE).filter(k => nuovi.some(LISTE[k].si));
@@ -51,7 +53,6 @@ const euro = n => Number(n).toLocaleString('it-IT', { minimumFractionDigits: n %
 const prezzo = p => p.prezzo == null ? 'Prezzo su richiesta' : p.prezzoMax ? euro(p.prezzo).replace(' €', '') + '–' + euro(p.prezzoMax) : (p.taglie && p.prezzoFisso !== true ? 'da ' : '') + euro(p.prezzo);
 const barrato = (p, t) => p.prima ? ` <s>${euro(p.saldo.taglie?.[t]?.[1] ?? p.prima)}</s>` : '';
 const euroEx = x => euro(x.ora) + (x.prima ? ` <s>${euro(x.prima)}</s>` : '');
-const minimo = p => { const x = prEx(p); return x && p.prezzo != null ? Math.min(x.ora, p.prezzo) : x ? x.ora : p.prezzo; };
 // fasce di prezzo del filtro: un paio compare in ogni fascia toccata dai suoi prezzi
 const FASCE = [[0, 100, 'Meno di 100 €'], [100, 150, '100–150 €'], [150, 200, '150–200 €'], [200, 300, '200–300 €'], [300, 500, '300–500 €'], [500, 1000, '500–1000 €'], [1000, Infinity, 'Oltre 1000 €']];
 const prezziDi = p => {
@@ -98,7 +99,7 @@ else if (S.avviso) { $('#avviso').textContent = S.avviso; $('#avviso').hidden = 
 if (inProva) $('#avviso').insertAdjacentHTML('beforebegin', '<p class="prova">Anteprima della tua bozza: la vedi solo tu, su questo dispositivo.</p>');
 $$('[data-ig]').forEach(a => a.href = igChat);
 $$('[data-ig-profilo]').forEach(a => { a.href = igProfilo; a.textContent = '@' + S.instagram; });
-$('#menu').innerHTML = liste.map(k => `<div><a class="voce" href="#${k}">${LISTE[k].nome}</a></div>`).join('') + C.categorie.map(c => `<div><a class="voce" href="#c-${esc(c.id)}">${esc(c.nome)}</a>${c.sotto.length ? `<button class="piu" aria-label="Sottocategorie ${esc(c.nome)}" aria-expanded="false">+</button><div class="sotto">${c.sotto.map(s => `<a href="#s-${esc(s.id)}">${esc(s.nome)}</a>`).join('')}</div>` : ''}</div>`).join('')
+$('#menu').innerHTML = vociMenu().map(([k, n]) => `<div><a class="voce" href="#${k}">${n}</a></div>`).join('') + C.categorie.map(c => `<div><a class="voce" href="#c-${esc(c.id)}">${esc(c.nome)}</a>${c.sotto.length ? `<button class="piu" aria-label="Sottocategorie ${esc(c.nome)}" aria-expanded="false">+</button><div class="sotto">${c.sotto.map(s => `<a href="#s-${esc(s.id)}">${esc(s.nome)}</a>`).join('')}</div>` : ''}</div>`).join('')
   + `<div class="solo-menu"><a class="voce" href="#recensioni">Recensioni</a></div><div class="solo-menu"><a class="voce" href="#domande">Domande frequenti</a></div>`
   + (S.used !== 'nascosto' ? '<a class="voce usato" href="#used"><span>Used</span></a>' : '');
 const menu = v => { $('#menu').classList.toggle('aperto', v); $('#menuApri').setAttribute('aria-expanded', v); };
@@ -177,6 +178,7 @@ ${fila('Best seller', 'I modelli più richiesti.', '#best', inLista('best'), sch
 ${sc.length ? offerta(sc) : ''}
 ${come()}
 ${fila('Nuove release', 'Le ultime uscite, dalla più recente.', '#release', inLista('release'), scheda)}
+${fila('Sotto i 150 €', 'Modelli con almeno una taglia sotto i 150 €.', '#sotto150', inLista('sotto150'), scheda)}
 ${vetrina()}
 ${(S.inEvidenza || []).filter(id => sotto[id]).map(id => fila(sotto[id].nome, '', '#s-' + id, nuovi.filter(p => p.tag.includes(id)), scheda)).join('')}
 ${dicono()}
@@ -192,7 +194,7 @@ const F = { taglie: new Set(), fasce: new Set(), express: false, q: '', ordine: 
 const FU = { taglie: new Set(), libere: false };
 let ambito = {};
 const norma = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const testoDi = p => norma([p.nome, ...p.tag.flatMap(t => [sotto[t]?.nome, padre[t]?.nome])].join(' '));
+const testoDi = p => norma([p.nome, p.codice, ...p.tag.flatMap(t => [sotto[t]?.nome, padre[t]?.nome])].join(' '));
 const diAmbito = (p, a = ambito) => a.l ? !!LISTE[a.l].si(p) : a.g ? p.tag.some(t => gruppi[a.g].tag.includes(t)) : a.s ? p.tag.includes(a.s) : a.c ? inCat(p, a.c) : true;
 const passa = (p, senzaTaglia, senzaFascia) => (!F.express || expr(p).length)
   && (senzaFascia || !F.fasce.size || [...F.fasce].some(i => inFascia(p, i)))
@@ -201,7 +203,7 @@ const passa = (p, senzaTaglia, senzaFascia) => (!F.express || expr(p).length)
 
 const catalogo = a => {
   ambito = a; F.quante = 24;
-  const c = a.s ? padre[a.s] : C.categorie.find(x => x.id === a.c), titolo = a.l ? LISTE[a.l].nome : a.g ? gruppi[a.g].nome : a.s ? sotto[a.s].nome : c ? c.nome : 'Tutto il nuovo';
+  const c = a.s ? padre[a.s] : C.categorie.find(x => x.id === a.c), titolo = a.l ? LISTE[a.l].nome : a.g ? gruppi[a.g].nome : a.s ? sotto[a.s].nome : c ? c.nome : lista === 'express' ? 'Express' : 'Tutto il nuovo';
   main.innerHTML = `<div class="testa-cat"><div class="dentro"><p class="briciole"><a href="#home">Home</a> / ${c ? `<a href="#nuovo">Nuovo</a>${a.s ? ` / <a href="#c-${esc(c.id)}">${esc(c.nome)}</a>` : ''}` : a.l || a.g ? `<a href="#nuovo">Nuovo</a> / ${esc(titolo)}` : 'Nuovo'}</p><h1>${esc(titolo)}</h1>
 <div class="gett">${c ? `<a href="#c-${esc(c.id)}"${a.s ? '' : ' aria-current="page"'}>Tutte</a>` + c.sotto.map(s => `<a href="#s-${esc(s.id)}"${s.id === a.s ? ' aria-current="page"' : ''}>${esc(s.nome)}</a>`).join('') : a.g ? `<a href="#g-${esc(a.g)}" aria-current="page">Tutte</a>` + gruppi[a.g].tag.filter(t => sotto[t]).map(t => `<a href="#s-${esc(t)}">${esc(sotto[t].nome)}</a>`).join('') : liste.map(k => `<a href="#${k}"${a.l === k ? ' aria-current="page"' : ''}>${LISTE[k].nome}</a>`).join('') + C.categorie.map(x => `<a href="#c-${esc(x.id)}">${esc(x.nome)}</a>`).join('')}</div></div></div>
 <div class="dentro cat"><aside class="filtri" id="filtri" aria-label="Filtri"></aside><div>
@@ -280,7 +282,7 @@ const prodotto = p => {
   const tg = [...p.taglie].sort(perT), finite = (p.esaurite || []).filter(t => !p.taglie.includes(t)), ex = expr(p), T = p.tag.filter(t => sotto[t]);
   let sc = tg.length === 1 ? tg[0] : F.taglie.size === 1 && tg.includes([...F.taglie][0]) ? [...F.taglie][0] : null;
   const cons = p.consegna || S.consegna;
-  main.innerHTML = `<div class="dentro"><a class="indietro" href="#s-${esc(T[0] || '')}" data-indietro>Indietro</a><div class="prod">${galleria(p)}<div class="info"><p class="briciole">${T.map(t => `<a href="#s-${esc(t)}">${esc(sotto[t].nome)}</a>`).join(', ')}</p><h1>${esc(p.nome)}</h1><p class="prezzo" id="pr" aria-live="polite">${prezzo(p) + barrato(p)}</p><p class="prnota" id="prn"></p>${scontato(p) ? `<div class="scade" id="scade"><span>L’offerta finisce tra</span>${timer()}</div>` : ''}
+  main.innerHTML = `<div class="dentro"><a class="indietro" href="#s-${esc(T[0] || '')}" data-indietro>Indietro</a><div class="prod">${galleria(p)}<div class="info"><p class="briciole">${T.map(t => `<a href="#s-${esc(t)}">${esc(sotto[t].nome)}</a>`).join(', ')}</p><h1>${esc(p.nome)}</h1>${p.codice ? `<p class="codice">Codice modello: <b>${esc(p.codice)}</b></p>` : ''}<p class="prezzo" id="pr" aria-live="polite">${prezzo(p) + barrato(p)}</p><p class="prnota" id="prn"></p>${scontato(p) ? `<div class="scade" id="scade"><span>L’offerta finisce tra</span>${timer()}</div>` : ''}
 <div class="targhe" style="margin-top:14px">${ex.length ? targa('Express 24-48h') : targa('Su ordinazione', 'scura')}${p.esempio ? targa('Esempio', 'scura') : ''}</div>${p.note ? `<p>${esc(p.note)}</p>` : ''}
 <h2>Taglia EU</h2><div class="taglie" id="tg"></div><p class="consegna" id="cons"></p><h2>Il tuo messaggio</h2>${contatto()}${garanzie('sicure-p', 'h3')}</div></div></div>
 ${fila('Altre ' + (sotto[T[0]]?.nome || ''), '', '#s-' + (T[0] || ''), [coppia(p), ...nuovi.filter(x => x !== p && x !== coppia(p) && T[0] && x.tag.includes(T[0]))].filter(Boolean), scheda)}`;
@@ -291,7 +293,7 @@ ${fila('Altre ' + (sotto[T[0]]?.nome || ''), '', '#s-' + (T[0] || ''), [coppia(p
     $('#prn').textContent = mio ? `${ex.length === 1 ? 'Taglia' : 'Taglie'} ${ex.join(', ')} in pronta consegna.${casa.prima ? ` ${S.sconti.nome} fino al ${new Date(S.sconti.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}.` : ''}${casa.prima && S.sconti.nota ? ` ${S.sconti.nota}.` : ''}${!e && ex.length < tg.length ? ` Altre taglie su ordinazione: ${prezzo(p).toLowerCase()}.` : ''}` : promo && p.saldo ? `${promo.nome} fino al ${new Date(promo.fino).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}${p.saldo.taglie ? '. Tocca la tua taglia per vedere il prezzo.' : ', stesso prezzo per tutte le taglie.'}` : p.prezzo == null ? 'Scrivimi e ti dico il prezzo in DM.' : suo ? `Prezzo per la taglia ${sc}. Te lo confermo in DM.` : p.prezzi ? (sc ? 'Per sapere il prezzo di questa taglia contattaci in DM.' : 'Tocca la tua taglia per vedere il prezzo.') : `Prezzo indicativo: quello esatto per la tua taglia te lo dico in DM su Instagram.${p.prezzoMax ? ' Le taglie più rare possono costare di più.' : ''}`;
     if ($('#scade')) $('#scade').hidden = !mio && !(promo && p.saldo);
     $('#cons').textContent = !sc && ex.length && ex.length < tg.length ? `Consegna: 24-48h per le taglie Express, ${cons} per le altre (tempi indicativi).` : e || (!sc && ex.length) ? 'Consegna: già in magazzino, 24-48h.' : `Consegna: ${cons} (tempi indicativi).`;
-    $('#msg').textContent = `Ciao! Mi interessano le ${p.nome}${sc ? ` in taglia ${sc} EU` : ''}${e ? ', in consegna Express' : ''}. ${suo ? `Sono disponibili a ${euro(suo)}?` : p.prezzo == null || (mio && !sc) ? 'Sono disponibili e a che prezzo?' : 'Sono disponibili? Mi dici il prezzo esatto?'}`;
+    $('#msg').textContent = `Ciao! Mi interessano le ${p.nome}${p.codice ? `, codice ${p.codice}` : ''}${sc ? `${p.codice ? ',' : ''} in taglia ${sc} EU` : ''}${e ? ', in consegna Express' : ''}. ${suo ? `Sono disponibili a ${euro(suo)}?` : p.prezzo == null || (mio && !sc) ? 'Sono disponibili e a che prezzo?' : 'Sono disponibili? Mi dici il prezzo esatto?'}`;
   };
   $('#tg').onclick = e => { const b = e.target.closest('button'); if (!b) return; sc = b.dataset.sc === sc ? null : b.dataset.sc; agg(); $(`[data-sc="${CSS.escape(b.dataset.sc)}"]`).focus({ preventScroll: true }); };
   agg(); attiva(p);
@@ -329,7 +331,7 @@ const vai = () => {
   else main.innerHTML = '<div class="dentro nulla"><h1>Questo paio non c’è più</h1><p>Il link è vecchio oppure il paio è stato tolto dal catalogo.</p><a class="bott" href="#nuovo">Guarda il catalogo</a></div>';
   document.title = (h === 'home' ? 'ACKICKS, sneakers nuove e limitate' : ($('h1')?.textContent || '') + ' | ACKICKS');
   const cat = t === 'c-' ? id : t === 's-' ? padre[id]?.id : h === 'used' || t === 'u-' ? 'used' : ['domande', 'recensioni'].includes(h) ? h : '';
-  $$('#menu .voce').forEach(a => a.getAttribute('href') === (cat === 'used' ? '#used' : LISTE[h] || cat === h ? '#' + h : '#c-' + cat) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  $$('#menu .voce').forEach(a => a.getAttribute('href') === (cat === 'used' ? '#used' : LISTE[h] || h === 'express' || cat === h ? '#' + h : '#c-' + cat) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   ora = h; scrollTo(0, daClic ? 0 : quote[h] || 0); daClic = false;
 };
 addEventListener('scroll', () => { if (ora) quote[ora] = scrollY; }, { passive: true });
