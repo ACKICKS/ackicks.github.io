@@ -90,7 +90,7 @@ const batti = () => {
   $$('[data-timer]').forEach(t => p.forEach((n, i) => { const c = t.children[i]; c.firstChild.textContent = i ? due(n) : n; c.lastChild.textContent = NOMI[i][n === 1 ? 0 : 1]; }));
   $$('[data-breve]').forEach(t => t.textContent = breve());
 };
-if (saldi && inLista('sconti').length) { $('#avviso').classList.add('rosso'); $('#avviso').innerHTML = `<a href="#sconti">${esc(saldi.nome)}: finiscono tra <b data-breve>${breve()}</b></a>`; $('#avviso').hidden = false; setInterval(batti, 1000); }
+if (saldi && inLista('sconti').length) { $('#avviso').innerHTML = `<a href="#sconti">${esc(saldi.nome)}: finiscono tra <b data-breve>${breve()}</b></a>`; $('#avviso').hidden = false; setInterval(batti, 1000); }
 else if (S.avviso) { $('#avviso').textContent = S.avviso; $('#avviso').hidden = false; }
 if (inProva) $('#avviso').insertAdjacentHTML('beforebegin', '<p class="prova">Anteprima della tua bozza: la vedi solo tu, su questo dispositivo.</p>');
 $$('[data-ig]').forEach(a => a.href = igChat);
@@ -162,19 +162,21 @@ const paginaRecensioni = () => {
   main.innerHTML = `<div class="dentro pagina"><h1>Recensioni</h1>${voto5()}${tp.length ? `<h2>Da Trustpilot</h2><p class="fonte">Lasciate dai clienti sul vecchio sito ackicks.com.</p><div class="muro">${tp.map(voce).join('')}</div>` : ''}${dm.length ? `<h2>Dai messaggi in DM</h2><p class="fonte">Quello che mi scrivono quando arrivano le scarpe.</p><div class="muro">${dm.map(voce).join('')}</div>` : ''}<h2>Hai comprato da me?</h2><p>Mandami in DM una foto delle tue scarpe e due righe: le aggiungo qui.</p><a class="bott" href="${igChat}" target="_blank" rel="noopener">Scrivimi su Instagram</a></div>`;
 };
 const paginaDomande = () => { main.innerHTML = `<div class="dentro pagina"><h1>Domande frequenti</h1>${fisarmonica(dom())}<h2>Hai un altro dubbio?</h2><p>Scrivimi su Instagram: ti rispondo io.</p><a class="bott" href="${igChat}" target="_blank" rel="noopener">Scrivimi su Instagram</a></div>`; };
+// tutto il riquadro porta alle domande frequenti
+const come = () => `<a class="sez come" href="#domande"><div class="dentro"><div class="capo"><h2>Come si compra</h2><span class="vai">Domande frequenti</span></div><ol class="passi"><li><h3>Scegli il paio</h3><p>Apri la scheda e tocca la tua taglia.</p></li><li><h3>Scrivimi su Instagram</h3><p>Il messaggio è già pronto: si copia da solo, in chat ti basta incollarlo.</p></li><li><h3>Ci accordiamo in DM</h3><p>Confermo disponibilità e prezzo, poi definiamo pagamento e consegna.</p></li></ol></div></a>`;
 const home = () => {
   const ex = nuovi.filter(p => expr(p).length);
   const sc = saldi ? inLista('sconti') : [];
-  main.innerHTML = `${giro(sc)}
+  main.innerHTML = `${giro([])}
 ${S.garanzie?.length ? `<section class="dentro" aria-label="Le garanzie di ACKICKS">${garanzie('sicure', 'h2')}</section>` : ''}
-${sc.length ? offerta(sc) : ''}
 ${fila('Express, partono in 24-48h', 'Paia già in magazzino, nelle taglie indicate.', '#express', ex.filter(p => !sc.includes(p)), scheda)}
 ${fila('Best seller', 'I modelli più richiesti.', '#best', inLista('best'), scheda)}
-${dicono()}
+${sc.length ? offerta(sc) : ''}
+${come()}
 ${fila('Nuove release', 'Le ultime uscite, dalla più recente.', '#release', inLista('release'), scheda)}
 ${vetrina()}
 ${(S.inEvidenza || []).filter(id => sotto[id]).map(id => fila(sotto[id].nome, '', '#s-' + id, nuovi.filter(p => p.tag.includes(id)), scheda)).join('')}
-<section class="sez come" style="padding-top:clamp(44px,6vw,80px)"><div class="dentro"><div class="capo"><h2>Come si compra</h2></div><ol class="passi"><li><h3>Scegli il paio</h3><p>Apri la scheda e tocca la tua taglia.</p></li><li><h3>Scrivimi su Instagram</h3><p>Il messaggio è già pronto: si copia da solo, in chat ti basta incollarlo.</p></li><li><h3>Ci accordiamo in DM</h3><p>Confermo disponibilità e prezzo, poi definiamo pagamento e consegna.</p></li></ol></div></section>
+${dicono()}
 ${dom().length ? `<section class="sez dentro"><div class="capo"><h2>Domande frequenti</h2><a href="#domande">Vedi tutte</a></div>${fisarmonica(dom().slice(0, 4))}</section>` : ''}
 ${S.used === 'nascosto' ? '' : `<section class="fascia"><div class="dentro sez">${S.used === 'arrivo' ? presto('h2') : `<div class="capo"><div><h2>ACKICKS Used</h2><p>${esc(S.usedTesto)}</p></div><a href="#used">Vedi tutte</a></div><div class="fila">${usati.slice(0, 8).map(schedaU).join('')}</div>`}</div></section>`}`;
   gira();
