@@ -102,10 +102,26 @@ const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('
 // riquadri a scorrimento: foto grande, nome, link a una categoria o sottocategoria
 const vetrina = () => {
   const l = (S.vetrina || []).filter(v => v.foto && (sotto[v.va.slice(2)] || gruppi[v.va.slice(2)] || C.categorie.some(c => 'c-' + c.id === v.va)));
-  return l.length ? `<section class="sez dentro" aria-label="Categorie"><div class="capo"><h2>Scegli la categoria</h2><div class="frecce"><button data-scorri="-1" aria-label="Categorie precedenti"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-scorri="1" aria-label="Categorie successive"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="vetrina" id="vetrina">${l.map(v => `<a href="#${esc(v.va)}">${immagine(v.foto, '', 1)}<span>${esc(v.nome)}</span></a>`).join('')}</div></section>` : '';
+  return l.length ? `<section class="sez dentro" aria-label="Categorie"><div class="capo"><h2>Scegli la categoria</h2></div><div class="vetrina" id="vetrina">${l.map(v => `<a href="#${esc(v.va)}">${immagine(v.foto, '', 1)}<span>${esc(v.nome)}</span></a>`).join('')}</div></section>` : '';
 };
-const frecce = () => { const v = $('#vetrina'); if (!v) return; const [a, b] = $$('[data-scorri]'), max = v.scrollWidth - v.clientWidth; a.disabled = v.scrollLeft < 4; b.disabled = v.scrollLeft > max - 4; a.parentNode.hidden = max < 4; };
-addEventListener('resize', frecce);
+/* file scorrevoli: col mouse due tasti ai lati, col tocco si trascina */
+const segnaFila = f => {
+  const [a, b] = f.parentNode.querySelectorAll('.freccia'), max = f.scrollWidth - f.clientWidth, fuoco = document.activeElement, uno = f.firstElementChild;
+  a.hidden = f.scrollLeft < 4; b.hidden = f.scrollLeft > max - 4;
+  if (fuoco === a && a.hidden) b.focus({ preventScroll: true }); else if (fuoco === b && b.hidden) a.focus({ preventScroll: true });
+  const foto = uno.querySelector('.foto') || uno;
+  f.parentNode.style.setProperty('--meta', foto.offsetHeight / 2 + 'px');
+};
+const file = () => $$('.fila,.vetrina').forEach(f => {
+  if (!f.firstElementChild) return;
+  if (!f.parentNode.classList.contains('scorre')) {
+    const d = document.createElement('div'); d.className = 'scorre'; f.before(d); d.append(f);
+    d.insertAdjacentHTML('beforeend', '<button class="freccia prima" data-scorri="-1" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="freccia dopo" data-scorri="1" aria-label="Avanti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>');
+    f.addEventListener('scroll', () => segnaFila(f), { passive: true });
+  }
+  segnaFila(f);
+});
+addEventListener('resize', file);
 // grafiche speciali dei banner: ogni stile ha la sua scena, senza stile si vede la foto
 const fig = (f, pigra = 1) => `<img src="${esc(f)}" alt=""${pigra ? ' loading="lazy"' : ''}>`;
 const SCENE = {
@@ -169,7 +185,6 @@ ${dicono()}
 ${dom().length ? `<section class="sez dentro"><div class="capo"><h2>Domande frequenti</h2><a href="#domande">Vedi tutte</a></div>${fisarmonica(dom().slice(0, 4))}</section>` : ''}
 ${S.used === 'nascosto' ? '' : `<section class="fascia"><div class="dentro sez">${S.used === 'arrivo' ? presto('h2') : `<div class="capo"><div><h2>ACKICKS Used</h2><p>${esc(S.usedTesto)}</p></div><a href="#used">Vedi tutte</a></div><div class="fila">${usati.slice(0, 8).map(schedaU).join('')}</div>`}</div></section>`}`;
   gira();
-  if ($('#vetrina')) { $('#vetrina').onscroll = frecce; frecce(); }
 };
 const presto = h => `<div class="solo"><${h}>ACKICKS Used</${h}><p>${esc(S.usedArrivo)}</p><a class="bott bianco" href="${igProfilo}" target="_blank" rel="noopener">Segui @${esc(S.instagram)}</a></div>`;
 
@@ -226,7 +241,7 @@ const filtri = () => {
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.taglia) { const t = b.dataset.taglia, s = b.closest('#filtriU') ? FU.taglie : F.taglie; s.has(t) ? s.delete(t) : s.add(t); F.quante = 24; s === F.taglie ? elenco() : elencoU(); $(`[data-taglia="${CSS.escape(t)}"]`)?.focus({ preventScroll: true }); }
-  if (b.dataset.scorri) { const v = $('#vetrina'); v.scrollBy({ left: b.dataset.scorri * v.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  if (b.dataset.scorri) { const f = b.parentNode.firstElementChild, x = f.children, passo = x[1] ? x[1].offsetLeft - x[0].offsetLeft : f.clientWidth, n = Math.max(1, Math.floor((f.clientWidth + 20) / passo)); f.scrollTo({ left: (Math.round(f.scrollLeft / passo) + b.dataset.scorri * n) * passo, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   if (b.dataset.fascia) { const i = +b.dataset.fascia; F.fasce.has(i) ? F.fasce.delete(i) : F.fasce.add(i); F.quante = 24; elenco(); $(`[data-fascia="${i}"]`)?.focus({ preventScroll: true }); }
   if (b.dataset.togli) { const k = b.dataset.togli; if (k === 't') F.taglie.delete(b.dataset.t); if (k === 'express' || k === 'tutto') F.express = false; if (k === 'f') F.fasce.delete(+b.dataset.f); if (k === 'tutto') { F.taglie.clear(); F.fasce.clear(); } if (k === 'q' || k === 'tutto') { F.q = ''; $('#q').value = ''; } elenco(); }
   if (b.id === 'altre') { F.quante += 24; elenco(); }
@@ -315,6 +330,7 @@ const vai = () => {
   document.title = (h === 'home' ? 'ACKICKS, sneakers nuove e limitate' : ($('h1')?.textContent || '') + ' | ACKICKS');
   const cat = t === 'c-' ? id : t === 's-' ? padre[id]?.id : h === 'used' || t === 'u-' ? 'used' : ['domande', 'recensioni'].includes(h) ? h : '';
   $$('#menu .voce').forEach(a => a.getAttribute('href') === (cat === 'used' ? '#used' : LISTE[h] || h === 'express' || cat === h ? '#' + h : '#c-' + cat) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  file();
   ora = h; scrollTo(0, daClic ? 0 : quote[h] || 0); daClic = false;
 };
 addEventListener('scroll', () => { if (ora) quote[ora] = scrollY; }, { passive: true });
