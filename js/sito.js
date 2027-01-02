@@ -75,7 +75,7 @@ const scheda = p => `<a class="paio" href="#p-${esc(p.id)}"><div class="foto">${
 <h3>${esc(p.nome)}</h3><p class="prezzo">${prEx(p) ? euroEx(prEx(p)) : prezzo(p) + barrato(p)}</p><p class="tg">${!(promo && p.saldo) && expr(p).length && expr(p).length < p.taglie.length ? 'Express: ' + expr(p).map(esc).join(', ') : esc(fraTaglie(p.taglie))}</p>${prEx(p) && expr(p).length < p.taglie.length ? `<p class="tg">Altre taglie: ${prezzo(p).toLowerCase()}</p>` : ''}</a>`;
 const schedaU = p => `<a class="paio${p.venduto ? ' venduto' : ''}" href="#u-${esc(p.id)}"><div class="foto">${p.foto?.[0] ? immagine(p.foto[0], p.nome, 1) : vuota(p)}<div class="targhe">${targa(voto(p.voto), 'scura')}${esempio(p)}</div>${p.venduto ? '<span class="venduta">Venduto</span>' : ''}</div>
 <h3>${esc(p.nome)}</h3><p class="prezzo">${prezzo(p)}</p><p class="tg">Taglia ${esc(p.taglia)}${p.legit ? ', legit check fatto' : ''}</p></a>`;
-const fila = (titolo, testo, link, lista, fn) => lista.length ? `<section class="sez dentro"><div class="capo"><div><h2>${esc(titolo)}</h2>${testo ? `<p>${esc(testo)}</p>` : ''}</div><a href="${link}">Vedi tutte</a></div><div class="fila">${lista.slice(0, 10).map(fn).join('')}</div></section>` : '';
+const fila = (titolo, testo, link, lista, fn) => lista.length ? `<section class="sez dentro"><div class="capo"><div><h2>${esc(titolo)}</h2>${testo ? `<p>${esc(testo)}</p>` : ''}</div><a href="${link}">Vedi tutte</a></div><div class="fila">${lista.slice(0, 14).map(fn).join('')}</div></section>` : '';
 
 /* ---------- testata ---------- */
 if (saldi && inLista('sconti').length) { $('#avviso').innerHTML = `<a href="#sconti">${esc(saldi.nome)}: <b>fino al −${quanto(inLista('sconti')[0])}%</b> su ${inLista('sconti').length} modelli</a>`; $('#avviso').hidden = false; }
@@ -241,7 +241,7 @@ const filtri = () => {
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.taglia) { const t = b.dataset.taglia, s = b.closest('#filtriU') ? FU.taglie : F.taglie; s.has(t) ? s.delete(t) : s.add(t); F.quante = 24; s === F.taglie ? elenco() : elencoU(); $(`[data-taglia="${CSS.escape(t)}"]`)?.focus({ preventScroll: true }); }
-  if (b.dataset.scorri) { const f = b.parentNode.firstElementChild, x = f.children, passo = x[1] ? x[1].offsetLeft - x[0].offsetLeft : f.clientWidth, n = Math.max(1, Math.floor((f.clientWidth + 20) / passo)); f.scrollTo({ left: (Math.round(f.scrollLeft / passo) + b.dataset.scorri * n) * passo, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  if (b.dataset.scorri) { const f = b.parentNode.firstElementChild, x = f.children, passo = x[1] ? x[1].offsetLeft - x[0].offsetLeft : f.clientWidth, st = getComputedStyle(f), n = Math.max(1, Math.floor((f.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) + 20) / passo)); f.scrollTo({ left: (Math.round(f.scrollLeft / passo) + b.dataset.scorri * n) * passo, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   if (b.dataset.fascia) { const i = +b.dataset.fascia; F.fasce.has(i) ? F.fasce.delete(i) : F.fasce.add(i); F.quante = 24; elenco(); $(`[data-fascia="${i}"]`)?.focus({ preventScroll: true }); }
   if (b.dataset.togli) { const k = b.dataset.togli; if (k === 't') F.taglie.delete(b.dataset.t); if (k === 'express' || k === 'tutto') F.express = false; if (k === 'f') F.fasce.delete(+b.dataset.f); if (k === 'tutto') { F.taglie.clear(); F.fasce.clear(); } if (k === 'q' || k === 'tutto') { F.q = ''; $('#q').value = ''; } elenco(); }
   if (b.id === 'altre') { F.quante += 24; elenco(); }
@@ -311,6 +311,7 @@ const vai = () => {
   const h = decodeURIComponent(location.hash.slice(1)) || 'home', t = h.slice(0, 2), id = h.slice(2);
   if (h === 'contenuto') return;
   menu(false);
+  main.classList.toggle('casa', h === 'home');
   let v;
   // il filtro Express acceso dalla pagina Express non deve seguire chi passa a una categoria
   if (h === 'express' || h === 'nuovo' || LISTE[h] || ['c-', 'g-', 's-'].includes(t)) { if (lista === 'express' && h !== 'express') F.express = false; lista = h; }
