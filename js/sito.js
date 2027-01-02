@@ -36,7 +36,10 @@ nuovi.forEach(p => {
 });
 const prEx = p => p.prezzoExpress && expr(p).length ? (natale && p.prezzoExpress.scontato ? { ora: p.prezzoExpress.scontato, prima: p.prezzoExpress.prezzo } : { ora: !natale && p.prezzoExpress.dopo || p.prezzoExpress.prezzo }) : null;
 const scontato = p => !!(prEx(p)?.prima || promo && p.saldo);
-const LISTE = { ...(saldi && { sconti: { nome: saldi.nome, si: scontato } }), best: { nome: 'Best seller', si: p => p.bestSeller }, release: { nome: 'Nuove release', si: recente } };
+// stesso modello in versione uomo e GS: si riconoscono dal nome
+const gs = p => / \(GS\)$/.test(p.nome), base = p => p.nome.replace(/ \((GS|W)\)$/, '');
+const coppia = p => nuovi.find(x => x !== p && gs(x) !== gs(p) && base(x) === base(p));
+const LISTE = { ...(saldi && { sconti: { nome: saldi.nome, si: scontato } }), best: { nome: 'Best seller', si: p => p.bestSeller && !(gs(p) && coppia(p)) }, release: { nome: 'Nuove release', si: recente } };
 // gruppi: più sottocategorie in una pagina sola (es. Jordan 1 = High, Low e Mid)
 const gruppi = Object.fromEntries((S.gruppi || []).map(g => [g.id, g]));
 const inLista = k => { const l = nuovi.filter(LISTE[k].si); return k === 'release' ? l.sort((a, b) => b.uscita.localeCompare(a.uscita)) : k === 'sconti' ? l.sort((a, b) => quanto(b) - quanto(a)) : l; };
@@ -280,7 +283,7 @@ const prodotto = p => {
   main.innerHTML = `<div class="dentro"><a class="indietro" href="#s-${esc(T[0] || '')}" data-indietro>Indietro</a><div class="prod">${galleria(p)}<div class="info"><p class="briciole">${T.map(t => `<a href="#s-${esc(t)}">${esc(sotto[t].nome)}</a>`).join(', ')}</p><h1>${esc(p.nome)}</h1><p class="prezzo" id="pr" aria-live="polite">${prezzo(p) + barrato(p)}</p><p class="prnota" id="prn"></p>${scontato(p) ? `<div class="scade" id="scade"><span>L’offerta finisce tra</span>${timer()}</div>` : ''}
 <div class="targhe" style="margin-top:14px">${ex.length ? targa('Express 24-48h') : targa('Su ordinazione', 'scura')}${p.esempio ? targa('Esempio', 'scura') : ''}</div>${p.note ? `<p>${esc(p.note)}</p>` : ''}
 <h2>Taglia EU</h2><div class="taglie" id="tg"></div><p class="consegna" id="cons"></p><h2>Il tuo messaggio</h2>${contatto()}${garanzie('sicure-p', 'h3')}</div></div></div>
-${fila('Altre ' + (sotto[T[0]]?.nome || ''), '', '#s-' + (T[0] || ''), nuovi.filter(x => x !== p && T[0] && x.tag.includes(T[0])), scheda)}`;
+${fila('Altre ' + (sotto[T[0]]?.nome || ''), '', '#s-' + (T[0] || ''), [coppia(p), ...nuovi.filter(x => x !== p && x !== coppia(p) && T[0] && x.tag.includes(T[0]))].filter(Boolean), scheda)}`;
   const agg = () => {
     $('#tg').innerHTML = [...tg, ...finite].sort(perT).map(t => finite.includes(t) ? `<button disabled><span><s>${esc(t)}</s><small>Esaurito</small></span></button>` : `<button data-sc="${esc(t)}" aria-pressed="${t === sc}"><span>${esc(t)}${ex.includes(t) ? '<small>Express</small>' : ''}</span></button>`).join('') || 'Taglie su richiesta';
     const e = sc && ex.includes(sc), casa = prEx(p), mio = casa && (e || !sc), suo = mio && e ? casa.ora : p.prezzi && sc ? p.prezzi[sc] : null;
