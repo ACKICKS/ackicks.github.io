@@ -60,12 +60,10 @@ main:focus{outline:0}
 .lastra-testo{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:32px 24px 72px max(var(--lato),calc((100vw - 1440px)/2 + var(--lato)))}
 .lastra h1,.lastra h2{font-size:clamp(50px,6.6vw,100px);line-height:.9;text-transform:uppercase}
 .lastra p{font-size:20px;max-width:25em;margin:18px 0 26px}
-.lastra .timer{margin:0 0 26px}
 .lastra-foto{overflow:hidden;clip-path:polygon(110px 0,100% 0,100% 100%,0 100%);background:#fff}
 .lastra-foto img{width:100%;height:100%;object-fit:cover}
 .lastra.saldi{position:relative;isolation:isolate;overflow:hidden;background:var(--rosso);grid-template-columns:40% 1fr}
 .lastra.saldi::before{content:"";position:absolute;z-index:-1;inset:0 -12% 0 46%;background:var(--rosso-scuro);transform:skewX(-12deg)}
-.lastra.saldi .timer>span{background:var(--crema);color:var(--rosso-scuro)}
 .lastra.saldi .bott{color:var(--rosso-scuro)}
 .botto{position:relative;container-type:size}
 .botto .cifra{position:absolute;left:0;top:16cqh;max-width:none;margin:0;color:var(--crema);font:italic 800 min(46cqw,86cqh)/.72 var(--titoli);letter-spacing:-.04em;white-space:nowrap}
@@ -128,9 +126,6 @@ main:focus{outline:0}
 .ferma svg{width:20px;fill:none;stroke:#fff;stroke-width:2.6}
 
 /* conto alla rovescia e sconti */
-.timer{display:flex;gap:8px;font-variant-numeric:tabular-nums}
-.timer>span{display:grid;justify-items:center;min-width:62px;padding:8px 6px 7px;background:#fff;color:var(--blu)}
-.timer b{font:italic 800 38px/1 var(--titoli)}.timer small{font-size:14px;line-height:1.3}
 .avviso a{text-decoration:none}.avviso a:hover{text-decoration:underline}.avviso b{font-weight:600;font-variant-numeric:tabular-nums}
 .targa.saldo::before{background:var(--rosso)}
 .offerta{background:var(--blu);color:#fff}
@@ -139,8 +134,6 @@ main:focus{outline:0}
 .offerta h2{font-size:clamp(40px,5vw,64px)}.offerta-capo p{margin-top:8px;max-width:34em}
 .offerta .paio .tg,.offerta .paio s{color:var(--lilla)}
 .offerta .fila{margin-bottom:26px;scrollbar-color:#fff transparent}
-.scade{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;font-weight:600}
-.scade .timer>span{background:var(--rosso);color:#fff;min-width:54px;padding:6px 6px 5px}.scade .timer b{font-size:28px}
 
 /* recensioni */
 .voto5{font-size:18px}.voto5 b{font:italic 800 30px/1 var(--titoli)}.capo .voto5 a{padding:0}
@@ -334,7 +327,7 @@ main:focus{outline:0}
   .lastra{grid-template-columns:1fr;grid-template-rows:1fr auto;height:auto}
   .lastra-foto{grid-row:1;min-height:min(88vw,400px);position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),0 100%)}
   .lastra-testo{padding:14px var(--lato) 66px;justify-content:start}
-  .lastra p{font-size:18px;margin:10px 0 18px}.lastra .timer{margin-bottom:18px}
+  .lastra p{font-size:18px;margin:10px 0 18px}
   .lastra-foto img{position:absolute;inset:0}
   .lastra.saldi{grid-template-columns:1fr}.lastra.saldi::before{inset:-10% -20% 52% -20%;transform:skewY(-7deg)}
   .scena{grid-row:1;height:auto;min-height:min(88vw,460px)}
